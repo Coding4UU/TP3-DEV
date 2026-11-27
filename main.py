@@ -10,6 +10,16 @@ class Operands(BaseModel):
     a: float
     b: float
 
+
+class ItemUpdate(BaseModel):
+    name: str
+
+
+ITEMS: dict[int, dict] = {
+    1: {"id": 1, "name": "item-1"},
+    2: {"id": 2, "name": "item-2"},
+}
+
 @app.get("/")
 def root():
     return {"message": "it works !"}
