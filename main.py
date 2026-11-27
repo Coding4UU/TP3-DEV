@@ -20,6 +20,11 @@ def addition(a: float, b: float):
     return {"result a+b =": a + b, "developer": "Dev1"}
 
 
+@app.post("/multiply")
+def multiply(payload: Operands):
+    return {"result a*b =": payload.a * payload.b, "developer": "Dev1"}
+
+
 def get_local_ip() -> str:
     """Return the local IP of the interface used to reach the internet."""
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
