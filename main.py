@@ -1,8 +1,14 @@
 import socket
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 app = FastAPI()
+
+
+class Operands(BaseModel):
+    a: float
+    b: float
 
 @app.get("/")
 def root():
