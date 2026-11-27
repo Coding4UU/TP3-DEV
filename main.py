@@ -9,6 +9,11 @@ def root():
     return {"message": "it works !"}
 
 
+@app.get("/addition")
+def addition(a: float, b: float):
+    return {"result a+b =": a + b, "developer": "Dev1"}
+
+
 def get_local_ip() -> str:
     """Return the local IP of the interface used to reach the internet."""
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
