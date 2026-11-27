@@ -45,3 +45,10 @@ def greeting(name: str):
         "hostname": socket.gethostname(),
         "IP": get_local_ip(),
     }
+
+
+@app.post("/divide")
+def divide(payload: Operands):
+    if payload.b == 0:
+        raise HTTPException(status_code=400, detail="Division by zero is not allowed")
+    return {"result a/b =": payload.a / payload.b, "developer": "Dev2"}
