@@ -35,6 +35,13 @@ def multiply(payload: Operands):
     return {"result a*b =": payload.a * payload.b, "developer": "Dev1"}
 
 
+@app.delete("/remove/{item_id}")
+def remove(item_id: int):
+    if item_id not in ITEMS:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
+    return {"deleted": ITEMS.pop(item_id), "developer": "Dev1"}
+
+
 def get_local_ip() -> str:
     """Return the local IP of the interface used to reach the internet."""
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
