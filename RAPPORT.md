@@ -38,7 +38,7 @@ uvicorn main:app --host 0.0.0.0 --port 8008 --reload
 ```
 
 > Le token personnel n'est **jamais** commité : il n'apparaît que dans l'URL du remote local
-> (`.git/config`), conformément à la consigne du TP. Il a été révoqué après le TP.
+> (`.git/config`), conformément à la consigne du TP. Il est à **révoquer** une fois le TP terminé.
 
 ---
 
