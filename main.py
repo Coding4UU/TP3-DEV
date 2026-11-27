@@ -62,3 +62,11 @@ def divide(payload: Operands):
     if payload.b == 0:
         raise HTTPException(status_code=400, detail="Division by zero is not allowed")
     return {"result a/b =": payload.a / payload.b, "developer": "Dev2"}
+
+
+@app.put("/update/{item_id}")
+def update(item_id: int, payload: ItemUpdate):
+    if item_id not in ITEMS:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
+    ITEMS[item_id]["name"] = payload.name
+    return {"updated": ITEMS[item_id], "developer": "Dev2"}
