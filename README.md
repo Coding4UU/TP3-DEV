@@ -78,6 +78,23 @@ Le fichier `.gitlab-ci.yml` définit deux stages exécutés dans cet ordre :
 Chaque job tourne dans l'image `python:3.13-slim` et installe les dépendances de
 `requirements.txt`.
 
+### Exécution réelle sur GitHub Actions
+
+> **Note :** GitLab.com refuse de créer les pipelines des comptes non vérifiés
+> (« The pipeline failed due to the user not being verified »), y compris avec un runner
+> auto-hébergé. Le même pipeline est donc exécuté sur GitHub Actions
+> (`.github/workflows/ci.yml`), avec une stricte équivalence :
+
+| Stage GitLab | Job GitLab | Job GitHub Actions |
+| ------------ | ---------- | ------------------ |
+| `code_quality` | `pylint` | `pylint` |
+| `test` | `run-test` (JUnit XML) | `run-test` (artefact JUnit + rapport de tests) |
+| `test` | `calculate-coverage` | `calculate-coverage` (résumé + `coverage.xml`) |
+
+Les jobs s'enchaînent avec `needs:` (pylint → run-test → calculate-coverage), ce qui
+reproduit l'ordre des stages GitLab. Le pourcentage de couverture est publié dans le
+résumé du job (`GITHUB_STEP_SUMMARY`), GitHub n'ayant pas de colonne « Coverage » native.
+
 ### Interprétation de la couverture
 
 `pytest --cov=main` indique le nombre d'instructions de `main.py` exécutées par les tests.
