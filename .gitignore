@@ -3,3 +3,8 @@ __pycache__/
 *.py[cod]
 .env
 .idea/
+.pytest_cache/
+htmlcov/
+coverage.xml
+reports/
+.coverage
