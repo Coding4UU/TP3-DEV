@@ -1,17 +1,23 @@
+"""FastAPI application for the DevOps TP (collaborative work + continuous integration)."""
+
 import socket
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-app = FastAPI()
+app = FastAPI(title="TP3 DevOps API")
 
 
 class Operands(BaseModel):
+    """Pair of numeric operands used by the arithmetic endpoints."""
+
     a: float
     b: float
 
 
 class ItemUpdate(BaseModel):
+    """Payload used to rename an existing item."""
+
     name: str
 
 
@@ -20,26 +26,29 @@ ITEMS: dict[int, dict] = {
     2: {"id": 2, "name": "item-2"},
 }
 
+
 @app.get("/")
-def root():
+def read_root() -> dict:
+    """Return a health-check message."""
     return {"message": "it works !"}
 
 
 @app.get("/addition")
-def addition(a: float, b: float):
+def addition(a: float, b: float) -> dict:
+    """Return the sum of ``a`` and ``b``."""
     return {"result a+b =": a + b, "developer": "Dev1"}
 
 
+@app.get("/soustraction")
+def soustraction(a: float, b: float) -> dict:
+    """Return the difference ``a - b``."""
+    return {"result a-b =": a - b, "developer": "Dev1"}
+
+
 @app.post("/multiply")
-def multiply(payload: Operands):
+def multiply(payload: Operands) -> dict:
+    """Return the product of the two operands."""
     return {"result a*b =": payload.a * payload.b, "developer": "Dev1"}
-
-
-@app.delete("/remove/{item_id}")
-def remove(item_id: int):
-    if item_id not in ITEMS:
-        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
-    return {"deleted": ITEMS.pop(item_id), "developer": "Dev1"}
 
 
 def get_local_ip() -> str:
@@ -55,7 +64,8 @@ def get_local_ip() -> str:
 
 
 @app.get("/greeting")
-def greeting(name: str):
+def greeting(name: str) -> dict:
+    """Return a greeting along with the host name and the local IP."""
     return {
         "message": f"Hello, {name}",
         "developer": "Dev2",
@@ -65,14 +75,24 @@ def greeting(name: str):
 
 
 @app.post("/divide")
-def divide(payload: Operands):
+def divide(payload: Operands) -> dict:
+    """Return the quotient of the two operands."""
     if payload.b == 0:
         raise HTTPException(status_code=400, detail="Division by zero is not allowed")
     return {"result a/b =": payload.a / payload.b, "developer": "Dev2"}
 
 
+@app.delete("/remove/{item_id}")
+def remove(item_id: int) -> dict:
+    """Delete an item from the in-memory store."""
+    if item_id not in ITEMS:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
+    return {"deleted": ITEMS.pop(item_id), "developer": "Dev1"}
+
+
 @app.put("/update/{item_id}")
-def update(item_id: int, payload: ItemUpdate):
+def update(item_id: int, payload: ItemUpdate) -> dict:
+    """Rename an existing item in the in-memory store."""
     if item_id not in ITEMS:
         raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
     ITEMS[item_id]["name"] = payload.name

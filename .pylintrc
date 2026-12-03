@@ -1,0 +1,5 @@
+[MAIN]
+good-names=a,b,app
+
+[MESSAGES CONTROL]
+disable=too-few-public-methods
