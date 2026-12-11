@@ -1,0 +1,19 @@
+# keep the build context small and free of local/secrets artefacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+.github/
+.gitlab-ci.yml
+.idea/
+.env
+coverage.xml
+.coverage
+htmlcov/
+reports/
+results/
+docker-compose.yml
+RAPPORT.md
+README.md
