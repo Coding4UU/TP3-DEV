@@ -1,5 +1,7 @@
 fastapi
-uvicorn[standard]
+# pas de [standard] : uvloop/httptools sont des extensions C qui n'ont pas de
+# wheel Alpine (musl) et forceraient une compilation dans l'image Docker.
+uvicorn
 pytest
 pytest-cov
 httpx

@@ -1,0 +1,26 @@
+# TP4 - API + Locust in one command
+#   docker compose up -d --build api     -> API on http://localhost:8080
+#   docker compose up locust             -> Locust UI on http://localhost:8089
+services:
+  api:
+    build: .
+    container_name: tp3-api
+    ports:
+      - "8080:8000"
+
+  locust:
+    image: locustio/locust
+    container_name: tp3-locust
+    ports:
+      - "8089:8089"
+    volumes:
+      - ./locustfile.py:/mnt/locust/locustfile.py:ro
+      - ./results:/mnt/locust/results
+    # "api" resolves through the compose network (not localhost)
+    command:
+      - "-f"
+      - "/mnt/locust/locustfile.py"
+      - "--host"
+      - "http://api:8000"
+    depends_on:
+      - api

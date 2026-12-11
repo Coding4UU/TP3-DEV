@@ -1,0 +1,7 @@
+# Dependencies installed in the Docker image (runtime + tests).
+# The dev tools (pylint, pytest-cov) stay in requirements.txt for the CI only:
+# they add ~25 wheels to the build for nothing.
+fastapi
+uvicorn
+pytest
+httpx

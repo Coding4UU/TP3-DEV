@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-import main
+from app import main
 
 client = TestClient(main.app)
 
@@ -71,7 +71,7 @@ def test_greeting() -> None:
 
 def test_get_local_ip_fallback() -> None:
     """get_local_ip falls back to 127.0.0.1 when the socket fails."""
-    with patch("main.socket.socket") as mock_socket:
+    with patch("app.main.socket.socket") as mock_socket:
         mock_socket.return_value.connect.side_effect = OSError
         assert main.get_local_ip() == "127.0.0.1"
 
@@ -112,3 +112,23 @@ def test_update_missing_item() -> None:
     response = client.put("/update/999", json={"name": "x"})
     assert response.status_code == 404
     assert response.json()["detail"] == "Item 999 not found"
+
+
+def test_secure_with_valid_key() -> None:
+    """GET /secure returns 200 when the api-key header is correct."""
+    response = client.get("/secure", headers={"api-key": "mysecretkey"})
+    assert response.status_code == 200
+    assert response.json() == {"message": "access granted", "developer": "Dev2"}
+
+
+def test_secure_without_key() -> None:
+    """GET /secure without header is rejected with HTTP 401."""
+    response = client.get("/secure")
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid or missing API key"
+
+
+def test_secure_with_wrong_key() -> None:
+    """GET /secure with a wrong key is rejected with HTTP 401."""
+    response = client.get("/secure", headers={"api-key": "wrong"})
+    assert response.status_code == 401

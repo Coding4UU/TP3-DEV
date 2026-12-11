@@ -19,7 +19,7 @@ pip install -r requirements.txt
 ## Lancer l'application
 
 ```bash
-uvicorn main:app --host 0.0.0.0 --port 8008 --reload
+uvicorn app.main:app --host 0.0.0.0 --port 8008 --reload
 ```
 
 - API : <http://localhost:8008>
@@ -49,16 +49,16 @@ pytest -v
 ## Couverture de code
 
 ```bash
-pytest -v --cov=main --cov-report=term --cov-report=xml:coverage.xml --cov-report=html
+pytest -v --cov=app --cov-report=term --cov-report=xml:coverage.xml --cov-report=html
 ```
 
 Le rapport HTML est généré dans `htmlcov/index.html` et permet d'identifier les lignes
-non couvertes. Le projet atteint **100 %** de couverture sur `main.py`.
+non couvertes. Le projet atteint **100 %** de couverture sur `app/main.py`.
 
 ## Qualité du code (Pylint)
 
 ```bash
-pylint main.py test_main.py
+pylint app test_main.py
 ```
 
 Score visé : **10.00/10**. La configuration se trouve dans `.pylintrc`
@@ -97,7 +97,7 @@ résumé du job (`GITHUB_STEP_SUMMARY`), GitHub n'ayant pas de colonne « Covera
 
 ### Interprétation de la couverture
 
-`pytest --cov=main` indique le nombre d'instructions de `main.py` exécutées par les tests.
+`pytest --cov=app` indique le nombre d'instructions de `app/main.py` exécutées par les tests.
 Une couverture de 100 % signifie que chaque ligne (y compris les branches d'erreur
 `404`, `400` et le repli `OSError` de `get_local_ip`) est exécutée au moins une fois.
 
@@ -127,3 +127,46 @@ Il faut intégrer fréquemment, par petites merge requests validées par le pipe
 branches qui vivent trop longtemps divergent, provoquent des conflits et retardent la
 détection des erreurs. Le bon équilibre : branches courtes, MR relues, pipeline vert, puis
 fusion rapide dans `main`.
+
+
+## TP4 - Docker et test de charge (Locust)
+
+### Image Docker
+
+```bash
+docker build -t dockeryz123/tp3-dev:tp4 .
+docker run -d -p 8080:8000 --name tp3-api dockeryz123/tp3-dev:tp4
+curl http://localhost:8080/
+```
+
+L'application écoute sur le port **8000 dans le conteneur** ; `-p 8080:8000` le publie
+sur **8080** de la machine. `--host 0.0.0.0` est obligatoire : `127.0.0.1` à
+l'intérieur du conteneur n'est pas joignable depuis l'hôte.
+
+### Tests exécutés dans l'image
+
+```bash
+docker run --rm dockeryz123/tp3-dev:tp4 pytest -q
+```
+
+### Test de charge avec Locust
+
+```bash
+pip install -r requirements-dev.txt
+locust -f locustfile.py --host http://localhost:8080                # interface : http://localhost:8089
+locust -f locustfile.py --host http://localhost:8080 --headless -u 20 -r 5 -t 30s --csv results/run
+```
+
+Ou avec Docker Compose : `docker compose up -d --build api` puis `docker compose up locust`.
+
+### Résultats mesurés (20 s, machine de développement)
+
+| Utilisateurs | Requêtes | Échecs | Débit | Médiane | p95 |
+|---|---|---|---|---|---|
+| 20 | 286 | 0 | 14,9 req/s | 10 ms | 53 ms |
+| 100 | 1427 | 0 | 74,0 req/s | 11 ms | 69 ms |
+
+Lecture : `p95` = 95 % des requêtes sont plus rapides que cette valeur ; un débit qui
+plafonne alors que la latence augmente signale la saturation (un seul worker Uvicorn).
+`/secure` répond 200 car l'en-tête `api-key` est envoyé dans `on_start`.
+Attention : `ITEMS` est en mémoire, deux instances ne partagent donc pas leur état.

@@ -1,0 +1,2 @@
+# dev / load-testing only - never installed in the runtime image
+locust
