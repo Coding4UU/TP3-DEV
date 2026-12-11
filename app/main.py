@@ -2,7 +2,7 @@
 
 import socket
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(title="TP3 DevOps API")
@@ -97,3 +97,15 @@ def update(item_id: int, payload: ItemUpdate) -> dict:
         raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
     ITEMS[item_id]["name"] = payload.name
     return {"updated": ITEMS[item_id], "developer": "Dev2"}
+
+
+@app.get("/secure")
+def secure(api_key: str | None = Header(default=None)) -> dict:
+    """Return a protected resource.
+
+    The client must send the header ``api-key`` (FastAPI converts the
+    underscore of the parameter name into a hyphen in the HTTP header).
+    """
+    if api_key != "mysecretkey":
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
+    return {"message": "access granted", "developer": "Dev2"}

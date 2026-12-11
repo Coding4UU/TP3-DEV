@@ -11,7 +11,7 @@ default:
 pylint:
   stage: code_quality
   script:
-    - pylint main.py test_main.py
+    - pylint app test_main.py
 
 run-test:
   stage: test
@@ -29,7 +29,7 @@ run-test:
 calculate-coverage:
   stage: test
   script:
-    - pytest -v --cov=main --cov-report=term --cov-report=xml:coverage.xml --cov-fail-under=90
+    - pytest -v --cov=app --cov-report=term --cov-report=xml:coverage.xml --cov-fail-under=90
   coverage: '/TOTAL.*\s+(\d+%)$/'
   artifacts:
     when: always

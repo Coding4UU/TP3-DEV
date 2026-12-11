@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Run Pylint
-        run: pylint main.py test_main.py
+        run: pylint app test_main.py
 
   run-test:
     name: run-test
@@ -61,7 +61,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Run tests with coverage
-        run: pytest -v --cov=main --cov-report=term --cov-report=xml:coverage.xml --cov-fail-under=90
+        run: pytest -v --cov=app --cov-report=term --cov-report=xml:coverage.xml --cov-fail-under=90
       - name: Write coverage summary
         run: |
           python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"

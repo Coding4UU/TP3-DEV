@@ -19,7 +19,7 @@ pip install -r requirements.txt
 ## Lancer l'application
 
 ```bash
-uvicorn main:app --host 0.0.0.0 --port 8008 --reload
+uvicorn app.main:app --host 0.0.0.0 --port 8008 --reload
 ```
 
 - API : <http://localhost:8008>
@@ -49,16 +49,16 @@ pytest -v
 ## Couverture de code
 
 ```bash
-pytest -v --cov=main --cov-report=term --cov-report=xml:coverage.xml --cov-report=html
+pytest -v --cov=app --cov-report=term --cov-report=xml:coverage.xml --cov-report=html
 ```
 
 Le rapport HTML est généré dans `htmlcov/index.html` et permet d'identifier les lignes
-non couvertes. Le projet atteint **100 %** de couverture sur `main.py`.
+non couvertes. Le projet atteint **100 %** de couverture sur `app/main.py`.
 
 ## Qualité du code (Pylint)
 
 ```bash
-pylint main.py test_main.py
+pylint app test_main.py
 ```
 
 Score visé : **10.00/10**. La configuration se trouve dans `.pylintrc`
@@ -97,7 +97,7 @@ résumé du job (`GITHUB_STEP_SUMMARY`), GitHub n'ayant pas de colonne « Covera
 
 ### Interprétation de la couverture
 
-`pytest --cov=main` indique le nombre d'instructions de `main.py` exécutées par les tests.
+`pytest --cov=app` indique le nombre d'instructions de `app/main.py` exécutées par les tests.
 Une couverture de 100 % signifie que chaque ligne (y compris les branches d'erreur
 `404`, `400` et le repli `OSError` de `get_local_ip`) est exécutée au moins une fois.
 
